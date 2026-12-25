@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Bonus Verdict — Where Should the Bonus Go?</title>
+<meta name="description" content="Year-end bonus judge: kill the debt, feed the house fund, or invest it — priced honestly over your horizon.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10141A">
+<link rel="icon" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#10141A;--surface:#171D26;--panel:#1C2430;--text:#EEF1F4;--muted:#9AA7B4;--accent:#C0A060;--accent2:#3A4A5C;--line:#2A3442;--good:#8FC48F;--bad:#D98A8A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+.num{font-variant-numeric:tabular-nums lining-nums}
+header{padding:34px 20px 10px;max-width:1060px;margin:auto}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:8px}
+h1{font-size:clamp(34px,6vw,58px);margin:14px 0 6px;font-weight:600;letter-spacing:.01em}
+.sub{color:var(--muted);font-style:italic;max-width:720px}
+main{max-width:1060px;margin:auto;padding:16px 20px 50px;display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:20px}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:2px;color:var(--text);padding:10px;font-size:17px;font-family:inherit}
+input:focus{outline:2px solid var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{background:var(--accent2);color:var(--text);border:1px solid var(--accent);border-radius:2px;padding:9px 14px;font-family:inherit;font-size:14px;cursor:pointer}
+button.primary{background:var(--accent);color:#10141A;font-weight:bold}
+.verdict{text-align:center;padding:28px 20px;background:var(--panel);border:2px solid var(--accent)}
+.seal{display:inline-block;border:3px double var(--accent);border-radius:2px;color:var(--accent);padding:12px 26px;font-size:clamp(22px,4vw,34px);letter-spacing:.14em;text-transform:uppercase}
+.big{font-size:clamp(28px,5vw,44px);color:var(--accent);margin:10px 0 2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.bar{display:flex;height:26px;border:1px solid var(--line);overflow:hidden;border-radius:2px}
+.bar div{height:100%}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+textarea{width:100%;min-height:110px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font-family:inherit}
+footer{max-width:1060px;margin:auto;padding:0 20px 34px;color:var(--muted);font-size:13px}
+.win{color:var(--good);font-weight:bold}
+</style></head><body>
+<header><div class="eyebrow">Slate &amp; Sovereign · A Daily Tool from The Bull Brew</div>
+<h1>The Bonus Verdict</h1>
+<p class="sub">A bonus feels like free money for about eleven minutes. Then three creditors start circling: the expensive debt, the house fund, and the brokerage account. This judge prices all three roads on the same net dollars, over the same horizon — and tells you which one actually wins.</p></header>
+<main>
+<section class="card"><h2>Presets</h2><div class="presets" id="presets"></div></section>
+
+<section class="card"><h2>The Bonus</h2><div class="grid">
+<div><label>Gross bonus ($)</label><input class="num" id="gross" type="number" value="10000" min="0"></div>
+<div><label>Tax &amp; withholding on it (%)</label><input class="num" id="tax" type="number" value="32" min="0" max="60"></div>
+<div><label>Judge over (years)</label><input class="num" id="years" type="number" value="5" min="1" max="30"></div>
+<div><label>Invest return if invested (%/yr)</label><input class="num" id="ret" type="number" value="7" step="0.1"></div>
+<div><label>Tax drag on investing (%/yr)</label><input class="num" id="drag" type="number" value="0.6" step="0.1"></div>
+</div></section>
+
+<section class="card"><h2>Road One — The Debt</h2><div class="grid">
+<div><label>Worst debt balance ($)</label><input class="num" id="debtBal" type="number" value="8000"></div>
+<div><label>Its APR (%)</label><input class="num" id="debtApr" type="number" value="24.99" step="0.01"></div>
+<div><label>Your monthly payment on it ($)</label><input class="num" id="debtPay" type="number" value="250"></div>
+</div><p class="small">The bonus is simulated against this debt month by month. Whatever payment survives the kill rolls into investments for the rest of the horizon — no road gets to spend the same dollar twice.</p></section>
+
+<section class="card"><h2>Road Two — The House Fund</h2><div class="grid">
+<div><label>Down-payment target ($)</label><input class="num" id="dpTarget" type="number" value="60000"></div>
+<div><label>Saved so far ($)</label><input class="num" id="dpSaved" type="number" value="22000"></div>
+<div><label>You add monthly ($)</label><input class="num" id="dpMonthly" type="number" value="900"></div>
+<div><label>Home prices rising (%/yr)</label><input class="num" id="apprec" type="number" value="3.5" step="0.1"></div>
+<div><label>Savings yield (%/yr)</label><input class="num" id="yield" type="number" value="4" step="0.1"></div>
+</div><p class="small">The target is a moving one — it grows with home prices. The bonus buys you months, and months buy you a cheaper target.</p></section>
+
+<section class="card verdict"><div class="seal num" id="seal">—</div><div class="big num" id="headline">—</div><p id="verdictText" style="max-width:760px;margin:8px auto 0"></p></section>
+
+<section class="card"><h2>The Three Roads, Priced</h2><div id="roads"></div>
+<div class="bar" id="bar" style="margin-top:14px"></div><p class="small" id="barNote"></p></section>
+
+<section class="card"><h2>Break-Evens</h2><div id="solvers"></div></section>
+
+<section class="card"><h2>If You Invested Instead — Return Sensitivity</h2><div id="sens"></div></section>
+
+<section class="card"><h2>Saved Cases</h2><div class="row"><input id="caseName" placeholder="Name this case" style="flex:1;min-width:200px"><button class="primary" id="saveBtn">Save case</button></div><div id="saved" style="margin-top:12px"></div></section>
+
+<section class="card"><h2>Copy Summary</h2><textarea id="summary" readonly></textarea><div class="row" style="margin-top:10px"><button id="copyBtn">Copy summary</button></div></section>
+</main>
+<footer>Education, not financial advice. Debt simulation assumes a fixed monthly payment until the balance dies; investing assumes a steady return net of the drag you set — real markets do neither. The house target grows at the appreciation rate you enter.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const PRESETS={
+ 'The Card Carrier':{gross:10000,tax:32,years:5,ret:7,drag:0.6,debtBal:8000,debtApr:24.99,debtPay:250,dpTarget:60000,dpSaved:22000,dpMonthly:900,apprec:3.5,yield:4},
+ 'The Clean Slate':{gross:15000,tax:35,years:7,ret:7,drag:0.6,debtBal:0,debtApr:0,debtPay:0,dpTarget:80000,dpSaved:45000,dpMonthly:1200,apprec:3, yield:4.2},
+ 'The Small Bonus':{gross:3000,tax:27,years:4,ret:6.5,drag:0.6,debtBal:4200,debtApr:21.99,debtPay:140,dpTarget:45000,dpSaved:9000,dpMonthly:600,apprec:4,yield:3.8},
+ 'The Big Year':{gross:40000,tax:40,years:10,ret:7.5,drag:0.8,debtBal:12000,debtApr:26.99,debtPay:400,dpTarget:100000,dpSaved:60000,dpMonthly:1500,apprec:3.5,yield:4.3}
+};
+function vals(){const o={};['gross','tax','years','ret','drag','debtBal','debtApr','debtPay','dpTarget','dpSaved','dpMonthly','apprec','yield'].forEach(k=>o[k]=parseFloat($(k).value)||0);return o;}
+function simDebt(v,useBonus){
+ let bal=v.debtBal,interest=0,freed=0,inv=0;const net=v.gross*(1-v.tax/100);let lump=useBonus?Math.min(net,bal):0;bal-=lump;let paidLump=lump;
+ const months=Math.round(v.years*12),mr=v.debtApr/100/12,ir=(v.ret-v.drag)/100/12;
+ for(let m=0;m<months;m++){
+   if(bal>0){const i=bal*mr;interest+=i;bal+=i;const p=Math.min(v.debtPay,bal);bal-=p;}
+   else if(v.debtPay>0){inv+=v.debtPay; }
+   inv*= (1+ir);
+ }
+ return {interest,invEnd:inv,leftover:Math.max(0,net-paidLump)};
+}
+function monthsToHouse(v,useBonus){
+ const net=v.gross*(1-v.tax/100);let saved=v.dpSaved+(useBonus?net:0);let target=v.dpTarget;
+ const ym=v.yield/100/12, am=v.apprec/100/12;
+ for(let m=0;m<=600;m++){ if(saved>=target) return m; saved=saved*(1+ym)+v.dpMonthly; target*=(1+am); }
+ return Infinity;
+}
+function calc(v){
+ const net=v.gross*(1-v.tax/100);
+ const dWith=simDebt(v,true), dWithout=simDebt(v,false);
+ const interestSaved=Math.max(0,dWithout.interest-dWith.interest);
+ const debtValue=interestSaved+dWith.invEnd+ (dWith.leftover? dWith.leftover*Math.pow(1+(v.ret-v.drag)/100,v.years):0);
+ const mWith=monthsToHouse(v,true), mWithout=monthsToHouse(v,false);
+ const monthsSooner=(isFinite(mWith)&&isFinite(mWithout))?Math.max(0,mWithout-mWith):0;
+ // value of reaching target sooner: target avoided growth over months sooner + interest not paid is separate; price as target at arrival difference
+ const targetAtWith=v.dpTarget*Math.pow(1+v.apprec/100,(mWith===Infinity? v.years: mWith/12));
+ const targetAtWithout=v.dpTarget*Math.pow(1+v.apprec/100,(mWithout===Infinity? v.years: mWithout/12));
+ const houseValue=isFinite(mWith)&&isFinite(mWithout)?Math.max(0,targetAtWithout-targetAtWith):0;
+ const investValue=net*Math.pow(1+(v.ret-v.drag)/100,v.years)-net;
+ return {net,interestSaved,debtValue,monthsSooner,houseValue,investValue,mWith,mWithout};
+}
+function breakevenReturn(v){
+ // return at which investing net matches debt road value
+ let lo=-5,hi=40;const target=calc(v).debtValue;const net=v.gross*(1-v.tax/100);if(net<=0)return null;
+ for(let i=0;i<60;i++){const mid=(lo+hi)/2;const val=net*Math.pow(1+(mid-v.drag)/100,v.years)-net; if(val<target)lo=mid;else hi=mid;}
+ return (lo+hi)/2;
+}
+function render(){
+ const v=vals(),r=calc(v);
+ const roads=[['Kill the debt',r.debtValue],['Feed the house fund',r.houseValue],['Invest it',r.investValue]];
+ roads.sort((a,b)=>b[1]-a[1]);
+ const top=roads[0],second=roads[1];
+ let seal,head,text;
+ const gap=top[1]-second[1];
+ if(r.net<=0){seal='NO BONUS, NO VERDICT';head='Enter a bonus first.';text='';}
+ else if(gap<=Math.max(150,top[1]*0.10)){seal='SPLIT IT';head='Top roads within '+fmt(gap);text='When the math cannot separate them, split the difference: half to the leader, half to the runner-up. Indecision dressed as a plan is still a plan — if you actually do it.';}
+ else if(top[0]==='Kill the debt'){seal='KILL THE DEBT';head=fmt(top[1])+' of value over '+v.years+' years';text='A '+v.debtApr+'% APR is a guaranteed, tax-free return no market promises. The bonus kills '+fmt(Math.min(r.net,v.debtBal))+' of it on day one and saves '+fmt(r.interestSaved)+' of interest — before the freed payment even starts investing.';}
+ else if(top[0]==='Feed the house fund'){seal='FEED THE HOUSE FUND';head=fmt(top[1])+' of target growth avoided';text='The bonus gets you to the target '+r.monthsSooner+' months sooner, and a target that grows at '+v.apprec+'%/yr charges rent for every month you wait. Arriving early is the return.';}
+ else {seal='INVEST IT';head=fmt(top[1])+' of expected growth';text='No expensive debt is bleeding you and the house fund is not the bottleneck, so the money works hardest invested — at your '+(v.ret-v.drag).toFixed(1)+'% after-drag assumption. Boring. Correct.';}
+ $('seal').textContent=seal;$('headline').textContent=head;$('verdictText').textContent=text;
+ $('roads').innerHTML='<table><tr><th>Road</th><th>Value over horizon</th><th>What it is</th></tr>'+
+  '<tr><td>Kill the debt</td><td class="num">'+fmt(r.debtValue)+'</td><td class="small">Interest saved '+fmt(r.interestSaved)+' + freed payments invested</td></tr>'+
+  '<tr><td>Feed the house fund</td><td class="num">'+fmt(r.houseValue)+'</td><td class="small">'+(isFinite(r.mWith)?('Target reached in '+r.mWith+' mo with bonus vs '+(isFinite(r.mWithout)?r.mWithout+' mo':'never')+' without'):'Target not reached in 50 yrs either way')+'</td></tr>'+
+  '<tr><td>Invest it</td><td class="num">'+fmt(r.investValue)+'</td><td class="small">Net bonus '+fmt(r.net)+' grown at '+(v.ret-v.drag).toFixed(1)+'%/yr after drag</td></tr></table>';
+ const total=Math.max(1,r.debtValue+r.houseValue+r.investValue);
+ $('bar').innerHTML='<div style="background:#C0A060;width:'+(r.debtValue/total*100)+'%"></div><div style="background:#3A4A5C;width:'+(r.houseValue/total*100)+'%"></div><div style="background:#6B7A8F;width:'+(r.investValue/total*100)+'%"></div>';
+ $('barNote').textContent='Value anatomy — gold: debt road · slate: house road · steel: investing. Net bonus after tax: '+fmt(r.net)+' of '+fmt(v.gross)+' gross.';
+ const be=breakevenReturn(v);
+ $('solvers').innerHTML='<table><tr><th>Question</th><th>Answer</th></tr>'+
+ '<tr><td>Return investing must beat to outrun the debt road</td><td class="num">'+(be===null?'—':be.toFixed(2)+'%/yr')+'</td></tr>'+
+ '<tr><td>Months sooner to the down payment</td><td class="num">'+r.monthsSooner+' mo</td></tr>'+
+ '<tr><td>Interest the debt road saves</td><td class="num">'+fmt(r.interestSaved)+'</td></tr></table>';
+ let rows='<table><tr><th>Invest return</th><th>Invested value of bonus</th><th>Beats debt road?</th></tr>';
+ [2,4,6,8,10,12].forEach(rt=>{const val=r.net*Math.pow(1+(rt-v.drag)/100,v.years)-r.net;rows+='<tr><td class="num">'+rt+'%</td><td class="num">'+fmt(val)+'</td><td class="'+(val>r.debtValue?'win':'')+'">'+(val>r.debtValue?'Yes':'No')+'</td></tr>';});
+ $('sens').innerHTML=rows+'</table>';
+ $('summary').value='THE BONUS VERDICT — '+seal+'\nGross bonus '+fmt(v.gross)+' → net '+fmt(r.net)+' after '+v.tax+'% tax, judged over '+v.years+' years.\nDebt road: '+fmt(r.debtValue)+' (interest saved '+fmt(r.interestSaved)+'). House road: '+fmt(r.houseValue)+' ('+r.monthsSooner+' months sooner). Invest road: '+fmt(r.investValue)+' at '+(v.ret-v.drag).toFixed(1)+'%/yr after drag.\n'+head+'.';
+}
+Object.keys(PRESETS).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{Object.entries(PRESETS[name]).forEach(([k,val])=>{$(k).value=val;});render();};$('presets').appendChild(b);});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',render));
+function loadSaved(){const s=JSON.parse(localStorage.getItem('bonus-verdict')||'[]');$('saved').innerHTML=s.map((c,i)=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>'+c.name+' — '+c.seal+'</span><button data-i="'+i+'">Load</button></div>').join('')||'<p class="small">No saved cases yet.</p>';
+ $('saved').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=s[+b.dataset.i];Object.entries(c.v).forEach(([k,val])=>{if($(k))$(k).value=val;});render();});}
+$('saveBtn').onclick=()=>{const s=JSON.parse(localStorage.getItem('bonus-verdict')||'[]');s.push({name:$('caseName').value||'Untitled case',seal:$('seal').textContent,v:vals()});localStorage.setItem('bonus-verdict',JSON.stringify(s));loadSaved();};
+$('copyBtn').onclick=()=>{$('summary').select();navigator.clipboard&&navigator.clipboard.writeText($('summary').value);};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();loadSaved();
+</script></body></html>
